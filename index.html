@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jeremy Harlan — SOC Analyst &amp; Security Researcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg-1: hsl(240, 2%, 13%);
+    --bg-2: hsl(240, 1%, 17%);
+    --bg-3: hsl(240, 2%, 20%);
+    --border: hsl(240, 1%, 27%);
+    --text: hsl(0, 0%, 88%);
+    --text-dim: hsl(0, 0%, 62%);
+    --text-dimmer: hsl(0, 0%, 45%);
+    --accent: hsl(45, 100%, 72%);
+    --accent-dim: hsla(45, 100%, 72%, 0.12);
+    --radius: 16px;
+    --ff: "Poppins", sans-serif;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family: var(--ff);
+    background: var(--bg-1);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+
+  .icon{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+  main{
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    padding: 24px;
+    min-height: 100vh;
+    align-items: start;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    position: sticky;
+    top: 24px;
+  }
+  .avatar{
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--bg-3), var(--bg-1));
+    border: 2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 30px; font-weight:600; color: var(--accent);
+    margin: 0 auto 18px;
+  }
+  .sidebar-name{ text-align:center; font-size:22px; font-weight:600; }
+  .sidebar-title{
+    text-align:center; font-size:12.5px; color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid hsla(45,100%,72%,0.35);
+    border-radius: 8px;
+    padding: 5px 12px;
+    margin: 12px auto 0;
+    width: fit-content;
+  }
+  .separator{ height:1px; background: var(--border); margin: 24px 0; }
+
+  .contact-list{ display:flex; flex-direction:column; gap: 16px; }
+  .contact-item{ display:flex; align-items:flex-start; gap: 12px; }
+  .contact-icon{
+    width: 34px; height:34px; border-radius:8px;
+    background: var(--bg-3); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    color: var(--accent);
+  }
+  .contact-info{ min-width:0; }
+  .contact-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--text-dimmer); margin-bottom:2px; }
+  .contact-value{ font-size:13px; color: var(--text-dim); word-break:break-word; }
+  .contact-item a.contact-value:hover{ color: var(--accent); }
+
+  .social-list{ display:flex; gap:10px; margin-top:22px; }
+  .social-item a{
+    width:38px; height:38px; border-radius:10px;
+    border:1px solid var(--border); background: var(--bg-3);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-dim); transition: color .2s, border-color .2s;
+  }
+  .social-item a:hover{ color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  .navbar{
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    display:flex; gap:4px;
+    margin-bottom: 24px;
+  }
+  .nav-link{
+    flex:1; text-align:center; padding: 12px 10px; border-radius: 10px;
+    font-size:13px; font-weight:500; color: var(--text-dim);
+    cursor:pointer; border:none; background:transparent; font-family:var(--ff);
+    transition: background .2s, color .2s;
+  }
+  .nav-link:hover{ color: var(--text); }
+  .nav-link.active{ background: var(--accent); color: hsl(240,2%,13%); }
+
+  /* ---------- PAGES ---------- */
+  .page{ display:none; }
+  .page.active{ display:block; animation: fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 30px;
+    margin-bottom: 24px;
+  }
+  .section-title{
+    font-size: 22px; font-weight:600; margin-bottom: 18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-title::before{
+    content:""; width:8px; height:8px; border-radius:50%; background: var(--accent);
+  }
+  .lede{
+    border-left: 3px solid var(--accent);
+    background: var(--accent-dim);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+  .body-text p{ color: var(--text-dim); margin-bottom: 14px; }
+  .body-text p:last-child{ margin-bottom:0; }
+
+  /* focus area cards */
+  .focus-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; margin-top:24px;
+  }
+  .focus-card{
+    background: var(--bg-3); border:1px solid var(--border); border-radius:12px;
+    padding:18px;
+  }
+  .focus-card .fc-icon{
+    width:38px; height:38px; border-radius:10px; background: var(--accent-dim);
+    color: var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:12px;
+  }
+  .focus-card h3{ font-size:14.5px; margin-bottom:6px; }
+  .focus-card p{ font-size:12.5px; color: var(--text-dim); }
+
+  /* timeline */
+  .timeline-title{ font-size:15px; font-weight:600; margin-bottom:18px; display:flex; align-items:center; gap:10px; color: var(--text); }
+  .timeline-title .ti-icon{
+    width:28px; height:28px; border-radius:8px; background: var(--accent-dim); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .timeline-list{ margin-left:14px; padding-left:20px; border-left: 2px solid var(--border); display:flex; flex-direction:column; gap:22px; }
+  .timeline-item{ position:relative; }
+  .timeline-item::before{
+    content:""; position:absolute; left:-26px; top:4px; width:10px; height:10px; border-radius:50%;
+    background: var(--accent); border: 3px solid var(--bg-2);
+  }
+  .timeline-item h4{ font-size:14.5px; font-weight:600; }
+  .timeline-date{
+    display:inline-block; font-size:11px; color: var(--accent);
+    background: var(--accent-dim); padding: 2px 10px; border-radius: 6px; margin: 5px 0 8px;
+  }
+  .timeline-item .org{ font-size:12.5px; color: var(--text-dimmer); margin-bottom:6px; }
+  .timeline-item ul{ display:flex; flex-direction:column; gap:5px; }
+  .timeline-item li{ font-size:13px; color: var(--text-dim); padding-left:14px; position:relative; }
+  .timeline-item li::before{ content:"—"; position:absolute; left:0; color: var(--text-dimmer); }
+
+  .resume-block{ margin-bottom: 34px; }
+  .resume-block:last-child{ margin-bottom:0; }
+
+  /* skills */
+  .skill-group{ margin-bottom:20px; }
+  .skill-group:last-child{ margin-bottom:0; }
+  .skill-group h4{ font-size:13px; color: var(--text-dim); font-weight:500; margin-bottom:10px; text-transform:uppercase; letter-spacing:.04em; }
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:8px; }
+  .skill-tag{
+    font-size:12.5px; padding:6px 12px; border-radius:8px;
+    background: var(--bg-3); border:1px solid var(--border); color: var(--text-dim);
+  }
+
+  /* projects */
+  .projects-intro{ color: var(--text-dim); margin-bottom:22px; font-size:13.5px; }
+  .project-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:18px; }
+  .project-card{
+    background: var(--bg-3); border:1px solid var(--border); border-radius:12px;
+    padding:20px; display:flex; flex-direction:column; gap:10px; transition: border-color .2s, transform .2s;
+  }
+  .project-card:hover{ border-color: var(--accent); transform: translateY(-2px); }
+  .project-card h3{ font-size:15px; font-weight:600; }
+  .project-card p{ font-size:12.5px; color: var(--text-dim); flex-grow:1; }
+  .project-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .project-tags span{
+    font-size:10.5px; padding:3px 9px; border-radius:6px; background: var(--accent-dim); color: var(--accent);
+  }
+  .project-link{
+    font-size:12.5px; color: var(--accent); display:flex; align-items:center; gap:6px; margin-top:4px;
+  }
+  .project-link .icon{ width:14px; height:14px; }
+  .project-placeholder{
+    border: 1.5px dashed var(--border); border-radius:12px; padding:20px;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    color: var(--text-dimmer); font-size:12.5px;
+  }
+
+  /* mobile sidebar toggle */
+  .sidebar-toggle{ display:none; }
+
+  @media (max-width: 900px){
+    main{ grid-template-columns: 1fr; }
+    .focus-grid, .project-grid{ grid-template-columns: 1fr; }
+    .sidebar{ position:static; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="avatar">JH</div>
+    <div class="sidebar-name">Jeremy Harlan</div>
+    <div class="sidebar-title">Senior SOC Analyst · Founder, Ghostwire Security</div>
+
+    <div class="separator"></div>
+
+    <ul class="contact-list">
+      <li class="contact-item">
+        <div class="contact-icon">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/></svg>
+        </div>
+        <div class="contact-info">
+          <div class="contact-label">Email</div>
+          <a class="contact-value" href="mailto:jeremy.harlan1@gmail.com">jeremy.harlan1@gmail.com</a>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="contact-info">
+          <div class="contact-label">Phone</div>
+          <a class="contact-value" href="tel:+18703407723">(870) 340-7723</a>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="contact-info">
+          <div class="contact-label">Location</div>
+          <span class="contact-value">Paragould, Arkansas</span>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 11 5.2-1.6 9-6 9-11V6l-9-4Z"/></svg>
+        </div>
+        <div class="contact-info">
+          <div class="contact-label">Clearance</div>
+          <span class="contact-value">Secret (Active)</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="separator"></div>
+
+    <ul class="social-list">
+      <li class="social-item">
+        <a href="https://www.linkedin.com/in/jeremyw-harlan/" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </li>
+      <li class="social-item">
+        <a href="https://github.com/jeremy-harlan" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+      </li>
+      <li class="social-item">
+  <a href="https://ghostwiresec.substack.com" target="_blank" rel="noopener" aria-label="Substack">
+    <svg class="icon" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="3.5"/>
+      <rect x="4" y="10.25" width="16" height="3.5"/>
+      <path d="M4 17h16l-8 4-8-4Z"/>
+    </svg>
+  </a>
+</li>
+    </ul>
+  </aside>
+
+  <!-- ============ CONTENT ============ -->
+  <div class="content">
+    <nav class="navbar">
+      <button class="nav-link active" data-page="about">About</button>
+      <button class="nav-link" data-page="resume">Resume</button>
+      <button class="nav-link" data-page="projects">Projects</button>
+    </nav>
+
+    <!-- ---------- ABOUT ---------- -->
+    <article class="page active" data-page="about">
+      <section class="card">
+        <h2 class="section-title">About me</h2>
+        <blockquote class="lede">Helping people become more capable, not more dependent.</blockquote>
+        <div class="body-text">
+          <p>I'm a Senior SOC Analyst with 4+ years of MSP experience protecting 50+ client environments, specializing in threat detection, incident response, and BEC investigations across EDR/XDR and SIEM platforms. My background includes 12+ years in the Arkansas Army National Guard as an Electronic Warfare Technician, which shapes how I think about adversaries — I hold an active Secret clearance and have hands-on experience with classified infrastructure.</p>
+          <p>Outside of the SOC, I run <strong>Ghostwire Security</strong>, an independent security research and education platform (newsletter, podcast, and courses) built to promote cybersecurity awareness for the Jonesboro-Paragould region, and I teach STEAM workshops introducing local kids to programming and cybersecurity fundamentals.</p>
+        </div>
+
+        <div class="focus-grid">
+          <div class="focus-card">
+            <div class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 11 5.2-1.6 9-6 9-11V6l-9-4Z"/></svg></div>
+            <h3>Threat Detection &amp; IR</h3>
+            <p>Escalation-tier triage and containment across 50+ client environments using EDR/XDR and SIEM.</p>
+          </div>
+          <div class="focus-card">
+            <div class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+            <h3>SOC Playbooks &amp; Process</h3>
+            <p>Building standardized, zero-notification escalation workflows that reduce response variability.</p>
+          </div>
+          <div class="focus-card">
+            <div class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+            <h3>Security Education</h3>
+            <p>Client webinars, community STEAM workshops, and Ghostwire Security's research &amp; teaching content.</p>
+          </div>
+          <div class="focus-card">
+            <div class="fc-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h4l3 8 4-16 3 8h4"/></svg></div>
+            <h3>Electronic Warfare &amp; OPSEC</h3>
+            <p>EW Technician background applied to adversarial thinking, secure comms, and operational discipline.</p>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <!-- ---------- RESUME ---------- -->
+    <article class="page" data-page="resume">
+      <section class="card resume-block">
+        <div class="timeline-title">
+          <span class="ti-icon"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+          Education
+        </div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <h4>B.S. Information Systems Security</h4>
+            <span class="timeline-date">90 credit hours completed</span>
+            <div class="org">Grantham University — Lenexa, KS</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card resume-block">
+        <div class="timeline-title">
+          <span class="ti-icon"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg></span>
+          Certifications
+        </div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <h4>CompTIA CySA+</h4>
+            <span class="timeline-date">Aug 2025</span>
+          </div>
+          <div class="timeline-item">
+            <h4>DNSFilter Certified Partner</h4>
+            <span class="timeline-date">Jul 2024</span>
+          </div>
+          <div class="timeline-item">
+            <h4>Fortinet Certified Associate in Cybersecurity</h4>
+            <span class="timeline-date">Apr 2024</span>
+          </div>
+          <div class="timeline-item">
+            <h4>Physical and Cybersecurity for Critical Infrastructure</h4>
+            <span class="timeline-date">DHS · Jan 2020</span>
+          </div>
+          <div class="timeline-item">
+            <h4>Infrastructure Protection</h4>
+            <span class="timeline-date">DHS · Nov 2019</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card resume-block">
+        <div class="timeline-title">
+          <span class="ti-icon"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+          Experience
+        </div>
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <h4>SOC Analyst II</h4>
+            <span class="timeline-date">Oct 2024 — Jan 2026</span>
+            <div class="org">NetGain Technologies</div>
+            <ul>
+              <li>Primary escalation analyst for security incidents across 50+ MSSP client environments</li>
+              <li>Investigated high-severity alerts in Huntress EDR &amp; Arctic Wolf SIEM, reducing time-to-containment</li>
+            </ul>
+          </div>
+          <div class="timeline-item">
+            <h4>SOC Analyst I</h4>
+            <span class="timeline-date">Oct 2023 — Oct 2024</span>
+            <div class="org">NetGain Technologies</div>
+            <ul>
+              <li>Led BEC investigations end-to-end, delivering incident reports and containment guidance</li>
+              <li>Presented the "The Billion Dollar Scam" webinar on real-world BEC attack chains</li>
+            </ul>
+          </div>
+          <div class="timeline-item">
+            <h4>Systems Engineer II</h4>
+            <span class="timeline-date">Mar 2023 — Oct 2023</span>
+            <div class="org">NetGain Technologies</div>
+            <ul>
+              <li>Resolved escalated incidents involving firewall misconfigurations and endpoint policy failures</li>
+              <li>Hardened network infrastructure, endpoint controls, and VPN configurations for managed clients</li>
+            </ul>
+          </div>
+          <div class="timeline-item">
+            <h4>Systems Engineer I</h4>
+            <span class="timeline-date">Nov 2021 — Mar 2023</span>
+            <div class="org">NetGain Technologies</div>
+            <ul>
+              <li>Built internal knowledge base documentation and incident handling procedures</li>
+              <li>Administered Windows, Microsoft 365, VPN, and virtualization infrastructure for managed clients</li>
+            </ul>
+          </div>
+          <div class="timeline-item">
+            <h4>Joint Operations Center NCO</h4>
+            <span class="timeline-date">Apr 2014 — Nov 2021</span>
+            <div class="org">Arkansas Army National Guard</div>
+            <ul>
+              <li>Administered classified IT systems supporting secure multi-agency coordination</li>
+              <li>Contributed to a classified monitoring capability that measurably shortened detection time</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card resume-block">
+        <div class="timeline-title">
+          <span class="ti-icon"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="m13 2-2 2v3l-2 2-3 1-2 2 7 7 2-2 1-3 2-2h3l2-2"/></svg></span>
+          Skills
+        </div>
+        <div class="skill-group">
+          <h4>Security Platforms &amp; Endpoint</h4>
+          <div class="skill-tags">
+            <span class="skill-tag">Huntress EDR</span>
+            <span class="skill-tag">Arctic Wolf SIEM</span>
+            <span class="skill-tag">Carbon Black</span>
+            <span class="skill-tag">Sophos XDR</span>
+            <span class="skill-tag">Microsoft Defender for Endpoint</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h4>Network &amp; Infrastructure</h4>
+          <div class="skill-tags">
+            <span class="skill-tag">FortiOS</span>
+            <span class="skill-tag">Cisco Meraki</span>
+            <span class="skill-tag">DNSFilter</span>
+            <span class="skill-tag">VPN Technologies</span>
+            <span class="skill-tag">Windows Server</span>
+            <span class="skill-tag">Microsoft 365</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h4>Vulnerability &amp; Offensive Security</h4>
+          <div class="skill-tags">
+            <span class="skill-tag">Vonahi</span>
+            <span class="skill-tag">Vulnerability Scanning</span>
+            <span class="skill-tag">Penetration Testing</span>
+            <span class="skill-tag">Security Assessments</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h4>Operations &amp; Administration</h4>
+          <div class="skill-tags">
+            <span class="skill-tag">N-able NOC RMM</span>
+            <span class="skill-tag">ConnectWise</span>
+            <span class="skill-tag">ITGlue</span>
+            <span class="skill-tag">KnowBe4</span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <!-- ---------- PROJECTS ---------- -->
+    <article class="page" data-page="projects">
+      <section class="card">
+        <h2 class="section-title">Projects</h2>
+        <p class="projects-intro">A few things I've built. To add your own, open the <code>PROJECTS</code> array near the bottom of this file and add one object — no other markup required.</p>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+    </article>
+  </div>
+</main>
+
+<script>
+  // ---------- NAV ----------
+  const navLinks = document.querySelectorAll(".nav-link");
+  const pages = document.querySelectorAll(".page");
+  navLinks.forEach(link => {
+    link.addEventListener("click", () => {
+      navLinks.forEach(l => l.classList.remove("active"));
+      pages.forEach(p => p.classList.remove("active"));
+      link.classList.add("active");
+      document.querySelector(`.page[data-page="${link.dataset.page}"]`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // ---------- PROJECTS ----------
+  // Add a new project by adding one object to this array. Fields:
+  //   title (string), description (string), tags (array of strings), link (url, optional)
+  const PROJECTS = [
+    {
+      title: "Ghost",
+      description: "A human-in-the-loop LLM-Assisted Cyber Triage System.",
+      tags: ["LLM-Assisted", "Python", "Cyber Triage"],
+      link: "https://github.com/jeremy-harlan/ghost-cyber-triage"
+    },
+    {
+      title: "ShadowTrace",
+      description: "OSINT-powered risk analytics platform designed to identify and quantify digital footprint exposure for key personnel.",
+      tags: ["Risk Analysis", "Python", "OSINT"],
+      link: "https://github.com/jeremy-harlan/shadowtrace"
+    },
+    {
+      title: "AegisEdge",
+      description: "A tactical zero-trust gateway prototype for disconnected/denied environments.",
+      tags: ["Tatical Gateway", "Go", "Zero-Trust"],
+      link: "https://github.com/jeremy-harlan/aegisedge"
+    },
+    {
+      title: "Ghostwire Field Guide",
+      description: "An Obsidian-based cybersecurity knowledge vault spanning twelve domains — DFIR, threat hunting, vulnerability research, electronic warfare, and more — published via Quartz.",
+      tags: ["Obsidian", "DFIR", "Knowledge Base"],
+      link: ""
+    },
+    {
+      title: "Security Certification Roadmap",
+      description: "An interactive HTML roadmap covering 480+ industry certifications with filters and role-based learning paths.",
+      tags: ["HTML/JS", "Career Development"],
+      link: "https://github.com/jeremy-harlan/sec-roadmap-enhanced"
+    }
+  ];
+
+  const grid = document.getElementById("project-grid");
+  PROJECTS.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "project-card";
+    card.innerHTML = `
+      <h3>${p.title}</h3>
+      <p>${p.description}</p>
+      <div class="project-tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
+      ${p.link ? `<a class="project-link" href="${p.link}" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+          View project</a>` : ""}
+    `;
+    grid.appendChild(card);
+  });
+
+  // placeholder card inviting the next addition
+  const placeholder = document.createElement("div");
+  placeholder.className = "project-placeholder";
+  placeholder.textContent = "+ Add your next project to the PROJECTS array";
+  grid.appendChild(placeholder);
+</script>
+
+</body>
+</html>
